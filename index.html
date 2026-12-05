@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامج دولا</title>
+<style>
+:root{
+  --bg:#f7f7f4; --card:#ffffff; --ink:#1f2328; --muted:#6b7280; --line:#e4e4e0;
+  --accent:#0f766e; --accent-ink:#ffffff; --soft:#e8f5f2; --danger:#b42318;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#111418; --card:#1a1f26; --ink:#e8eaed; --muted:#9aa3ad; --line:#2b323b;
+        --accent:#2dd4bf; --accent-ink:#06221f; --soft:#12302c; --danger:#f97066;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header h1{margin:8px 0 0;font-size:1.6rem}
+header p{margin:2px 0 12px;color:var(--muted)}
+nav{display:flex;gap:8px;margin-bottom:12px}
+nav a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--card)}
+h2{margin:28px 0 10px;font-size:1.25rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card ul{margin:0;padding:0 18px 0 0}
+.card li{margin:2px 0}
+.meta{color:var(--muted);font-size:.88rem}
+.total{background:var(--soft);border-color:transparent}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--danger)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ex{border-top:1px solid var(--line);padding:10px 0}
+.ex:first-child{border-top:0}
+.ex b{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.chip{background:var(--soft);border-radius:999px;padding:1px 10px;font-size:.88rem}
+details{margin-top:4px;color:var(--muted);font-size:.85rem}
+.err{background:#fff4f2;color:#7a271a;border:1px solid #fecdca;border-radius:10px;padding:12px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;margin:8px 0 2px;font-size:.92rem}
+input{font:inherit;width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0}
+.row .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.row .grid .full{grid-column:1 / -1}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* مجسم الجسم 3D */
+.b3-stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+.b3-canvas{display:block;width:100%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.b3-canvas:active{cursor:grabbing}
+.b3-tools{display:flex;gap:8px;margin:10px 0}
+.b3-tool.on,.b3-chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.b3-chips,.b3-heads{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.b3-chip{padding:4px 12px;border-radius:999px;font-size:.9rem}
+.b3-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.b3-panel h3{margin:0;font-size:1.15rem}
+.b3-panel h4{margin:14px 0 8px}
+.b3-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.b3-en{color:var(--muted);font-size:.8rem;font-weight:400;margin-inline-start:8px;direction:ltr;unicode-bidi:isolate}
+.b3-info{margin:6px 0}
+.b3-hint,.b3-note{color:var(--muted);margin:4px 0}
+.b3-x{padding:3px 10px;font-size:.85rem}
+.b3-list{display:grid;gap:8px}
+.b3-ex{text-align:start;width:100%;display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.b3-ex.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.b3-ex-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px}
+.b3-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}
+.b3-lbl{color:var(--muted);font-size:.82rem}
+.b3-tag{border-radius:999px;padding:0 9px;font-size:.82rem;border:1px solid transparent}
+.b3-tag.prim{background:#fde6d3;color:#7a3300}
+.b3-tag.sec{background:#fbf0c4;color:#665000}
+.b3-where{margin-top:6px;font-size:.9rem;color:var(--muted)}
+.b3-badge{display:inline-block;margin-top:4px;background:var(--soft);color:var(--ink);border-radius:6px;padding:0 8px;font-size:.8rem}
+button.mini{padding:2px 10px;font-size:.85rem;margin-top:6px}
+select{font:inherit;width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+footer{margin:30px 0 12px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>برنامج دولا</h1>
+    <p>الدايت والتمارين</p>
+  </header>
+  <nav>
+    <a href="#diet">الدايت</a>
+    <a href="#workouts">التمارين</a>
+    <a href="#bodySection">الجسم 3D</a>
+  </nav>
+
+  <div id="error" class="err" hidden></div>
+
+  <section id="diet">
+    <h2>الدايت</h2>
+    <div id="dietBody"></div>
+  </section>
+
+  <section id="workouts">
+    <h2>التمارين</h2>
+    <div class="toolbar">
+      <button class="primary" id="btnAdd">+ أضف يوم</button>
+      <button id="btnExport">تصدير workouts.json</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="dayBody"></div>
+    <p class="meta">الأيام اللي بتضيفها بتتحفظ في المتصفح ده بس. عشان تثبتها في الريبو اضغط "تصدير"، واستبدل الملف workouts.json بالملف اللي نزل، وبعدها اعمل commit.</p>
+  </section>
+
+  <section id="bodySection">
+    <h2>الجسم 3D</h2>
+    <div id="bodyRoot"><p class="meta">بيتحمّل المجسم...</p></div>
+  </section>
+
+  <footer>القيم الغذائية تقريبية وللتقدير فقط، مش بديل لاستشارة أخصائي تغذية.</footer>
+</div>
+
+<dialog id="dlg">
+  <form id="addForm">
+    <h3 style="margin:0 0 6px">إضافة يوم تمرين</h3>
+    <label for="dName">اسم اليوم</label>
+    <input id="dName" required placeholder="مثلاً: اليوم الثاني">
+    <label for="dFocus">التركيز (اختياري)</label>
+    <input id="dFocus" placeholder="مثلاً: ظهر وبايسبس">
+    <div id="rows"></div>
+    <button type="button" id="btnRow">+ أضف تمرين</button>
+    <div class="actions">
+      <button type="submit" class="primary">حفظ اليوم</button>
+      <button type="button" id="btnCancel">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="body3d.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "dola-extra-days";
+  var base = null, diet = null, muscles = null, extra = loadExtra(), current = null;
+
+  function $(s) { return document.querySelector(s); }
+
+  function el(tag, props) {
+    var n = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      if (k === "class") n.className = props[k];
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), props[k]);
+      else n.setAttribute(k, props[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null) continue;
+      n.append(c);
+    }
+    return n;
+  }
+
+  function loadExtra() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
+  }
+  function saveExtra() {
+    try { localStorage.setItem(KEY, JSON.stringify(extra)); } catch (e) {}
+    refreshPlan();
+  }
+
+  function planMap() {
+    var map = {};
+    allDays().forEach(function (d) {
+      d.exercises.forEach(function (ex) {
+        [].concat(ex.lib || []).forEach(function (id) { if (!map[id]) map[id] = d.name; });
+      });
+    });
+    return map;
+  }
+  function refreshPlan() {
+    if (window.DolaBody && muscles && base) window.DolaBody.setPlan(planMap());
+  }
+
+  function showError(msg) {
+    var box = $("#error");
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  /* ---------- الدايت ---------- */
+  var FIELDS = [["kcal", "سعرات"], ["protein", "بروتين"], ["carbs", "كارب"], ["fat", "دهون"]];
+
+  function totals(items) {
+    var t = { kcal: 0, protein: 0, carbs: 0, fat: 0 }, missing = [];
+    items.forEach(function (it) {
+      var bad = FIELDS.some(function (f) { return it[f[0]] == null; });
+      if (bad) { missing.push(it.label); return; }
+      FIELDS.forEach(function (f) { t[f[0]] += it[f[0]]; });
+    });
+    return { t: t, missing: missing };
+  }
+
+  function fmt(t) {
+    return FIELDS.map(function (f) {
+      return f[1] + ": " + Math.round(t[f[0]]) + (f[0] === "kcal" ? "" : " جم");
+    }).join(" · ");
+  }
+
+  function renderDiet() {
+    var body = $("#dietBody");
+    body.textContent = "";
+    var all = [];
+    diet.meals.forEach(function (meal) {
+      var ul = el("ul");
+      meal.items.forEach(function (it) {
+        var li = el("li", {}, it.label);
+        if (it.note) li.append(el("span", { class: "meta" }, " (" + it.note + ")"));
+        ul.append(li);
+      });
+      var r = totals(meal.items);
+      var card = el("div", { class: "card" }, el("h3", {}, meal.name), ul,
+        el("div", { class: "meta" }, "≈ " + fmt(r.t) + (r.missing.length ? " (بدون: " + r.missing.join("، ") + ")" : "")));
+      body.append(card);
+      all = all.concat(meal.items);
+    });
+    var tot = totals(all);
+    var totalCard = el("div", { class: "card total" }, el("h3", {}, "إجمالي اليوم (تقريبي)"),
+      el("div", {}, "≈ " + fmt(tot.t)));
+    if (tot.missing.length) totalCard.append(el("div", { class: "meta" }, "غير محسوب: " + tot.missing.join("، ")));
+    if (diet.assumptions && diet.assumptions.length) {
+      var d = el("details", {}, el("summary", {}, "الافتراضات"));
+      var ul2 = el("ul");
+      diet.assumptions.forEach(function (a) { ul2.append(el("li", {}, a)); });
+      d.append(ul2);
+      totalCard.append(d);
+    }
+    body.append(totalCard);
+  }
+
+  /* ---------- التمارين ---------- */
+  function allDays() {
+    return base.days.map(function (d) { return Object.assign({}, d, { custom: false }); })
+      .concat(extra.map(function (d) { return Object.assign({}, d, { custom: true }); }));
+  }
+
+  function renderWorkouts() {
+    var days = allDays();
+    if (!days.some(function (d) { return d.id === current; })) current = days.length ? days[0].id : null;
+    var tabs = $("#tabs");
+    tabs.textContent = "";
+    days.forEach(function (d) {
+      tabs.append(el("button", {
+        class: d.id === current ? "active" : "",
+        onclick: function () { current = d.id; renderWorkouts(); }
+      }, d.name));
+    });
+    var body = $("#dayBody");
+    body.textContent = "";
+    var day = days.filter(function (d) { return d.id === current; })[0];
+    if (!day) { body.append(el("p", { class: "meta" }, "مفيش أيام لسه. اضغط \"+ أضف يوم\".")); return; }
+
+    var card = el("div", { class: "card" });
+    var title = day.name + (day.focus ? " — " + day.focus : "");
+    card.append(el("h3", {}, title));
+    day.exercises.forEach(function (ex, i) {
+      var chips = el("div", { class: "chips" });
+      if (ex.sets) chips.append(el("span", { class: "chip" }, "المجموعات: " + ex.sets));
+      if (ex.reps) chips.append(el("span", { class: "chip" }, "التكرارات: " + ex.reps));
+      if (ex.weight) chips.append(el("span", { class: "chip" }, "الوزن: " + ex.weight));
+      var box = el("div", { class: "ex" }, el("b", {}, (i + 1) + ". " + ex.name), chips);
+      if (ex.notes) box.append(el("div", { class: "meta" }, ex.notes));
+      var libs = [].concat(ex.lib || []);
+      if (libs.length && window.DolaBody && muscles) {
+        box.append(el("button", { class: "mini", onclick: function () {
+          window.DolaBody.show(libs);
+          $("#bodySection").scrollIntoView({ behavior: "smooth", block: "start" });
+        } }, "📍 وريني على الجسم"));
+      }
+      if (ex.original) box.append(el("details", {}, el("summary", {}, "النص الأصلي"), ex.original));
+      card.append(box);
+    });
+    if (day.custom) {
+      card.append(el("div", { class: "actions" }, el("button", {
+        class: "danger",
+        onclick: function () {
+          if (confirm("تمسح اليوم ده؟")) {
+            extra = extra.filter(function (d) { return d.id !== day.id; });
+            saveExtra();
+            renderWorkouts();
+          }
+        }
+      }, "حذف اليوم")));
+    }
+    body.append(card);
+  }
+
+  /* ---------- إضافة يوم ---------- */
+  var dlg = $("#dlg"), rows = $("#rows");
+
+  function libSelect() {
+    var sel = el("select", { "data-f": "lib" }, el("option", { value: "" }, "— من غير ربط —"));
+    if (muscles) {
+      Object.keys(muscles.groups).forEach(function (g) {
+        var og = el("optgroup", { label: muscles.groups[g].ar }), any = false;
+        muscles.exercises.forEach(function (e) {
+          if (muscles.groups[g].heads[e.primary[0]]) { og.append(el("option", { value: e.id }, e.ar)); any = true; }
+        });
+        if (any) sel.append(og);
+      });
+    }
+    return el("div", { class: "full" }, el("label", {}, "ربط بتمرين من مكتبة الجسم (اختياري)"), sel);
+  }
+
+  function addRow() {
+    var row = el("div", { class: "row" },
+      el("div", { class: "grid" },
+        el("div", { class: "full" }, el("label", {}, "اسم التمرين"), el("input", { "data-f": "name", placeholder: "مثلاً: ضغط بار" })),
+        el("div", {}, el("label", {}, "المجموعات"), el("input", { "data-f": "sets", inputmode: "numeric" })),
+        el("div", {}, el("label", {}, "التكرارات"), el("input", { "data-f": "reps", placeholder: "10 - 10 - 8" })),
+        el("div", {}, el("label", {}, "الوزن"), el("input", { "data-f": "weight" })),
+        el("div", { class: "full" }, el("label", {}, "ملاحظات"), el("input", { "data-f": "notes" })),
+        libSelect()),
+      el("button", { type: "button", class: "danger", onclick: function () { row.remove(); } }, "حذف التمرين"));
+    rows.append(row);
+  }
+
+  function openDialog() {
+    $("#addForm").reset();
+    rows.textContent = "";
+    addRow();
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+
+  function closeDialog() {
+    if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
+  }
+
+  $("#btnAdd").addEventListener("click", openDialog);
+  $("#btnRow").addEventListener("click", addRow);
+  $("#btnCancel").addEventListener("click", closeDialog);
+
+  $("#addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var exercises = [];
+    rows.querySelectorAll(".row").forEach(function (row) {
+      var ex = {};
+      row.querySelectorAll("input,select").forEach(function (inp) { ex[inp.getAttribute("data-f")] = inp.value.trim(); });
+      if (!ex.lib) delete ex.lib;
+      if (ex.name) exercises.push(ex);
+    });
+    if (!exercises.length) { alert("ضيف تمرين واحد على الأقل."); return; }
+    var day = {
+      id: "custom-" + Date.now(),
+      name: $("#dName").value.trim(),
+      focus: $("#dFocus").value.trim(),
+      exercises: exercises
+    };
+    extra.push(day);
+    saveExtra();
+    current = day.id;
+    closeDialog();
+    renderWorkouts();
+  });
+
+  /* ---------- تصدير ---------- */
+  $("#btnExport").addEventListener("click", function () {
+    var days = base.days.concat(extra.map(function (d) {
+      return { id: d.id, name: d.name, focus: d.focus, exercises: d.exercises };
+    }));
+    var blob = new Blob([JSON.stringify({ version: 1, days: days }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "workouts.json";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  /* ---------- تحميل البيانات ---------- */
+  function getJSON(path) {
+    return fetch(path).then(function (r) {
+      if (!r.ok) throw new Error(path + " " + r.status);
+      return r.json();
+    });
+  }
+
+  Promise.all([getJSON("diet.json"), getJSON("workouts.json"), getJSON("muscles.json")])
+    .then(function (res) {
+      diet = res[0];
+      base = res[1];
+      muscles = res[2];
+      renderDiet();
+      renderWorkouts();
+      window.DolaBody.init($("#bodyRoot"), { muscles: muscles, plan: planMap() });
+    })
+    .catch(function () {
+      showError("مقدرتش أحمّل ملفات البيانات. افتح الصفحة من رابط GitHub Pages، أو شغّل سيرفر محلي: python -m http.server ثم افتح localhost:8000.");
+    });
+})();
+</script>
+</body>
+</html>
