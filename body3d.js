@@ -114,7 +114,10 @@
     light: { bg: "#eef0ee", base: "#b9c0ca", edge: "rgba(0,0,0,.28)", muscle: "#c9665b", dim: "#d9c9c6", sel: "#0f9488", selSoft: "#5bbfb4", prim: "#ea580c", sec: "#e0a800", label: "#111", labelInk: "#fff", pin: "#111" }
   };
   var mq = global.matchMedia ? global.matchMedia("(prefers-color-scheme: dark)") : null;
-  function pal() { return mq && mq.matches ? PAL.dark : PAL.light; }
+  function pal() {
+    var dark = (global.Dola && Dola.isDark) ? Dola.isDark() : !!(mq && mq.matches);
+    return dark ? PAL.dark : PAL.light;
+  }
 
   /* ---------- حالة ---------- */
   var S = {
@@ -197,6 +200,7 @@
   }
 
   function draw(ts) {
+    if (S.root && S.root.offsetParent === null) { S.t0 = ts; S.raf = global.requestAnimationFrame(draw); return; }
     var ctx = S.ctx, P = pal(), hs = highlight(), t = ts / 1000;
     if (S.drag === null && S.target === null && S.auto) {
       var dt = Math.min(0.05, (ts - S.t0) / 1000); S.theta += dt * 0.5;
@@ -286,7 +290,7 @@
     if (!n) return;
     var want = sum / n >= -0.005 ? 0 : Math.PI;
     S.target = S.theta + wrap(want - S.theta);
-    S.auto = false;
+    S.auto = false; syncAuto();
   }
 
   function groupHeads(g) { return Object.keys(S.muscles.groups[g].heads); }
@@ -471,6 +475,7 @@
       if (!ids.length) return;
       S.group = null; S.head = null; selectExercises(ids, true);
     },
+    resize: function () { if (S.canvas) resize(); },
     _state: S, _select: function (g, h) { selectGroup(g, h); }
   };
 })(window);
